@@ -30,7 +30,7 @@
 ## 2. Corrections Made in `BriefReady_Round2_Submission_FINAL.pdf`
 
 - **Render Cold-Start Wording (Section 12):** Replaced unmeasured `"30–50+ seconds"` wording with Render's exact platform statement (*"can delay requests by 50 seconds or more"*), explicitly noted the `15–30 seconds` UI/README note and `75s` client timeout in `analyze.js`, and disclosed that exact cold-start durations were not formally benchmarked.
-- **Timeout & Fallback Precision (Figure 1, Sections 5, 7, 11):** Updated timeout descriptions to `"30s code default (45s in render.yaml / .env.example)"` and explicitly labeled fallback behaviour as **503-only model fallback**.
+- **Timeout, Temperature & Fallback Precision (Figure 1, Sections 5, 7, 11):** Updated timeout descriptions to `"30s code default (45s in render.yaml / .env.example)"`, explicitly labeled fallback behaviour as **503-only model fallback**, and removed the `temperature=0.1` claim from Section 7 (since Gemini 3.5 Flash-Lite ignores custom temperature values).
 - **Semantic Accuracy Caveat (Cover Page, Executive Summary, Sections 6, 8, 12, 15):** Replaced any phrasing suggesting absolute deterministic certainty with precise wording explaining that `find_exact_quote()` verifies lexical substring presence (≥ 3 chars) and does **not** guarantee complete semantic accuracy, making human review and editing essential.
 - **Testing & Link Evidence Precision (Sections 9 & 10):** Added live HTTP `200` verification of all three public URLs observed during this audit (`2026-12-20`) alongside the clear distinction between mocked unit/API tests (`pytest` 19/19, `vitest` 3/3) and live Gemini/deployment checks.
 
