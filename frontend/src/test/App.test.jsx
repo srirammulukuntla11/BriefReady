@@ -128,6 +128,18 @@ describe("BriefReady App", () => {
     await user.click(checkboxes[0]);
     expect(screen.getByText(/\(1 of 2 checked\)/i)).toBeInTheDocument();
 
+    // Switch view tabs cleanly
+    await user.click(screen.getByRole("tab", { name: /gaps & questions/i }));
+    expect(
+      screen.getByText(/prioritized client clarification questions/i)
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText(/confirmed requirements/i)
+    ).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("tab", { name: /all sections/i }));
+    expect(screen.getByText(/confirmed requirements/i)).toBeInTheDocument();
+
     // Edit requirement -> becomes User-Edited (not source-verified)
     await user.click(
       screen.getByRole("button", { name: /edit requirement 1/i })

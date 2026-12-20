@@ -46,42 +46,42 @@ export function OriginalRequestPanel({
   };
 
   return (
-    <aside
+    <section
       aria-labelledby="original-request-heading"
-      className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs lg:sticky lg:top-20"
+      className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs"
     >
       <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
         <div className="flex items-center gap-2">
-          <FileText className="h-4 w-4 text-slate-500" aria-hidden="true" />
-          <h2
+          <FileText className="h-4 w-4 text-indigo-600" aria-hidden="true" />
+          <h3
             id="original-request-heading"
             className="text-sm font-semibold text-slate-900"
           >
             Original Request (Preserved)
-          </h2>
+          </h3>
         </div>
 
         {activeQuote && (
           <button
             type="button"
             onClick={onClearHighlight}
-            className="text-xs font-medium text-indigo-600 hover:text-indigo-800"
+            className="rounded-md bg-indigo-50 px-2 py-0.5 text-xs font-medium text-indigo-700 hover:bg-indigo-100"
           >
             Clear highlight
           </button>
         )}
       </div>
 
-      <div className="mt-3 max-h-[60vh] overflow-y-auto rounded-xl bg-slate-50 p-4 text-sm leading-relaxed whitespace-pre-wrap text-slate-800 ring-1 ring-slate-200/80">
+      <div className="mt-3 max-h-[42vh] overflow-y-auto rounded-xl bg-slate-50 p-4 text-sm leading-relaxed whitespace-pre-wrap text-slate-800 ring-1 ring-slate-200/80">
         {renderHighlightedText()}
       </div>
 
       <p className="mt-3 flex items-center gap-1.5 text-xs text-slate-500">
         <SearchCheck className="h-3.5 w-3.5 shrink-0 text-emerald-600" aria-hidden="true" />
         <span>
-          Click any quote badge in the brief to highlight its exact source position here.
+          Click any quote badge on the right to highlight its exact source position here.
         </span>
       </p>
-    </aside>
+    </section>
   );
 }

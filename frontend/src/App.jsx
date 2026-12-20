@@ -4,7 +4,6 @@ import { BriefWorkspace } from "./components/BriefWorkspace";
 import { ConfirmModal } from "./components/ConfirmModal";
 import { ErrorBanner } from "./components/ErrorBanner";
 import { Header } from "./components/Header";
-import { OriginalRequestPanel } from "./components/OriginalRequestPanel";
 import { RequestInput } from "./components/RequestInput";
 
 export function App() {
@@ -145,29 +144,17 @@ export function App() {
         />
 
         {brief && (
-          <div
-            ref={resultsRef}
-            className="grid gap-6 lg:grid-cols-12 lg:items-start"
-          >
-            <div className="lg:col-span-5">
-              <OriginalRequestPanel
-                originalRequest={brief.original_request}
-                activeQuote={activeQuote}
-                onClearHighlight={() => setActiveQuote(null)}
-              />
-            </div>
-
-            <div className="lg:col-span-7">
-              <BriefWorkspace
-                brief={brief}
-                onUpdateBrief={handleUpdateBrief}
-                activeQuote={activeQuote}
-                onSelectQuote={(q) =>
-                  setActiveQuote((prev) => (prev === q ? null : q))
-                }
-                hasUnsavedEdits={hasUnsavedEdits}
-              />
-            </div>
+          <div ref={resultsRef}>
+            <BriefWorkspace
+              brief={brief}
+              onUpdateBrief={handleUpdateBrief}
+              activeQuote={activeQuote}
+              onSelectQuote={(q) =>
+                setActiveQuote((prev) => (prev === q ? null : q))
+              }
+              onClearHighlight={() => setActiveQuote(null)}
+              hasUnsavedEdits={hasUnsavedEdits}
+            />
           </div>
         )}
       </main>
