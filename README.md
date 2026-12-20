@@ -4,6 +4,12 @@
 
 Unlike generic AI summarizers that invent scope or treat guesses as facts, BriefReady enforces **verbatim source-quote verification** on the server: every confirmed requirement and ambiguous item must quote the client's exact words, and any unsupported AI claim is quarantined as unverified.
 
+## Links
+
+- **GitHub Repository:** https://github.com/srirammulukuntla11/BriefReady
+- **Live Frontend (Vercel):** _Pending deployment_
+- **Live Backend (Render):** _Pending deployment_
+
 ## Key Features
 
 - **Untrusted Input Handling & Validation:** Accepts 10–10,000 characters (trimmed) on both client and server; defends against prompt injection by isolating request text inside `<CLIENT_REQUEST>` data delimiters.

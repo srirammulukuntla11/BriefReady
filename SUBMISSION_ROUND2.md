@@ -71,7 +71,7 @@ Every confirmed requirement and ambiguous wording flag is enforced by server-sid
 
 ## 7. Links & Round 2 Submission Checklist
 
-- **GitHub Repository URL:** _Pending user authorization & repo creation/push_
+- **GitHub Repository URL:** https://github.com/srirammulukuntla11/BriefReady
 - **Live Frontend URL (Vercel):** _Pending deployment_
 - **Live Backend URL (Render):** _Pending deployment_
 

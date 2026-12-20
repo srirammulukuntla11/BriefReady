@@ -35,7 +35,7 @@
 - Discovered live Gemini API deprecated `gemini-2.5-flash` for new keys (`404 NOT_FOUND` recommending `gemini-3.5-flash-lite`) and observed transient 503 demand spikes on `gemini-3.5-flash-lite` and 15s+ latency on `gemini-3.5-flash`. Updated default `GEMINI_MODEL` to `gemini-3.5-flash-lite` with `HttpOptions` timeout and automatic 503 fallback to `gemini-3.1-flash-lite` / `gemini-flash-lite-latest`.
 
 ## Required Credentials / Access
-- **GitHub, Render, and Vercel account access / authorization** for pushing the repository and deploying backend + frontend publicly.
+- **Render and Vercel account access** to deploy the live backend and frontend from `https://github.com/srirammulukuntla11/BriefReady`.
 
 ## Current Blockers
-- **Awaiting User Authorization & Account Actions:** GitHub repository URL/push authorization, Render backend deployment, and Vercel frontend deployment.
+- **Awaiting User Deployment:** Code is pushed to GitHub (`https://github.com/srirammulukuntla11/BriefReady`). Waiting on Render backend deployment and Vercel frontend deployment to verify live public URLs.
