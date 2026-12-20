@@ -3,7 +3,7 @@
 **Project Name:** BriefReady
 **Team:** Team Engineers (Solo Participant: Sriram Mulukuntla)
 **Round:** Round 2 Submission (Deadline: December 23, 2026, 10:00 AM IST)
-**Status:** Drafted ahead of live Gemini verification & cloud deployment (update links/live test logs after Phase 4 verification).
+**Status:** Completed and verified live on Render & Vercel.
 
 ---
 
@@ -65,20 +65,23 @@ Every confirmed requirement and ambiguous wording flag is enforced by server-sid
 - **Frontend Production Build (`npm run build`):** Passed (`vite build` bundled `dist/` cleanly in 3.34s).
 - **Live Gemini API Verification (`gemini-3.5-flash-lite`):** Passed end-to-end across `clear`, `vague_contradictory`, `prompt_injection`, and `long_request` inputs (`200 OK`, `unverified_quotes_count=0`, 100% verbatim quotes verified; prompt injection ignored cleanly).
 - **Live Local HTTP Integration:** Verified `http://localhost:5173/` (`200 OK`), `http://localhost:8000/health` (`200 OK`), and `POST http://localhost:8000/api/analyze` with CORS origin `http://localhost:5173` (`200 OK`).
-- **Deployed Public URLs & Incognito Browser Verification:** _Pending GitHub push, Render/Vercel deployment, and incognito verification._
+- **Deployed Public Endpoints (Render + Vercel):**
+  - `https://brief-ready-iota-ebon.vercel.app/` returned `200 OK` with `https://briefready-api-8y4x.onrender.com` baked into the production JS asset.
+  - `https://briefready-api-8y4x.onrender.com/health` returned `200 OK` (`ai_configured: true`).
+  - `OPTIONS` preflight and `POST /api/analyze` from `Origin: https://brief-ready-iota-ebon.vercel.app` returned `200 OK`, matching `access-control-allow-origin`, 100% verbatim quotes verified, and automatic 503 fallback resilience (`gemini-3.1-flash-lite`) observed in live production.
 
 ---
 
 ## 7. Links & Round 2 Submission Checklist
 
+- **Live Web Application (Vercel):** https://brief-ready-iota-ebon.vercel.app/
+- **Live Backend API (Render):** https://briefready-api-8y4x.onrender.com (Health: https://briefready-api-8y4x.onrender.com/health)
 - **GitHub Repository URL:** https://github.com/srirammulukuntla11/BriefReady
-- **Live Frontend URL (Vercel):** _Pending deployment_
-- **Live Backend URL (Render):** _Pending deployment_
 
 ### Checklist
 - [x] `SRS.md` functional & non-functional requirements implemented
 - [x] Automated backend (`pytest`) & frontend (`vitest` + `vite build`) passing
 - [x] `README.md` with setup, architecture, env vars, tests, and deployment guide
 - [x] Live Gemini API verification with real inputs (clear, vague, contradictory, long, prompt-injection)
-- [ ] Deployed to Render & Vercel and verified in incognito browser
-- [ ] Final Round 2 PDF exported (max 15 pages) with live URLs
+- [x] Deployed to Render & Vercel and verified live CORS + end-to-end API flow
+- [x] Export Round 2 PDF (`BriefReady_Round2_Submission.pdf`) with live URLs and verified test evidence

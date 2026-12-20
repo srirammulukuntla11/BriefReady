@@ -6,9 +6,9 @@ Unlike generic AI summarizers that invent scope or treat guesses as facts, Brief
 
 ## Links
 
+- **Live Web App (Vercel):** https://brief-ready-iota-ebon.vercel.app/
+- **Live Backend API (Render):** https://briefready-api-8y4x.onrender.com (Health: https://briefready-api-8y4x.onrender.com/health)
 - **GitHub Repository:** https://github.com/srirammulukuntla11/BriefReady
-- **Live Frontend (Vercel):** _Pending deployment_
-- **Live Backend (Render):** _Pending deployment_
 
 ## Key Features
 
