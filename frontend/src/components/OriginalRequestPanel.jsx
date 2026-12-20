@@ -1,0 +1,87 @@
+import React, { useEffect, useRef } from "react";
+import { FileText, SearchCheck } from "lucide-react";
+
+export function OriginalRequestPanel({
+  originalRequest,
+  activeQuote,
+  onClearHighlight,
+}) {
+  const highlightRef = useRef(null);
+
+  useEffect(() => {
+    if (activeQuote && highlightRef.current) {
+      highlightRef.current.scrollIntoView({
+        behavior: "smooth",
+        block: "center",
+      });
+    }
+  }, [activeQuote]);
+
+  const renderHighlightedText = () => {
+    if (!activeQuote) {
+      return originalRequest;
+    }
+
+    const idx = originalRequest.indexOf(activeQuote);
+    if (idx === -1) {
+      return originalRequest;
+    }
+
+    const before = originalRequest.slice(0, idx);
+    const match = originalRequest.slice(idx, idx + activeQuote.length);
+    const after = originalRequest.slice(idx + activeQuote.length);
+
+    return (
+      <>
+        {before}
+        <mark
+          ref={highlightRef}
+          className="rounded bg-amber-200 px-1 py-0.5 font-medium text-slate-900 ring-2 ring-amber-400"
+        >
+          {match}
+        </mark>
+        {after}
+      </>
+    );
+  };
+
+  return (
+    <aside
+      aria-labelledby="original-request-heading"
+      className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs lg:sticky lg:top-20"
+    >
+      <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
+        <div className="flex items-center gap-2">
+          <FileText className="h-4 w-4 text-slate-500" aria-hidden="true" />
+          <h2
+            id="original-request-heading"
+            className="text-sm font-semibold text-slate-900"
+          >
+            Original Request (Preserved)
+          </h2>
+        </div>
+
+        {activeQuote && (
+          <button
+            type="button"
+            onClick={onClearHighlight}
+            className="text-xs font-medium text-indigo-600 hover:text-indigo-800"
+          >
+            Clear highlight
+          </button>
+        )}
+      </div>
+
+      <div className="mt-3 max-h-[60vh] overflow-y-auto rounded-xl bg-slate-50 p-4 text-sm leading-relaxed whitespace-pre-wrap text-slate-800 ring-1 ring-slate-200/80">
+        {renderHighlightedText()}
+      </div>
+
+      <p className="mt-3 flex items-center gap-1.5 text-xs text-slate-500">
+        <SearchCheck className="h-3.5 w-3.5 shrink-0 text-emerald-600" aria-hidden="true" />
+        <span>
+          Click any quote badge in the brief to highlight its exact source position here.
+        </span>
+      </p>
+    </aside>
+  );
+}
