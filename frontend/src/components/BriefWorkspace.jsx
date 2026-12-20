@@ -70,8 +70,8 @@ function PriorityBadge({ priority }) {
 }
 
 const VIEW_TABS = [
-  { id: "all", label: "All Sections" },
-  { id: "evidence", label: "Confirmed & Unclear" },
+  { id: "all", label: "Overview (All)" },
+  { id: "evidence", label: "Scope & Evidence" },
   { id: "gaps", label: "Gaps & Questions" },
   { id: "deliverables", label: "Deliverables" },
 ];
@@ -216,29 +216,29 @@ export function BriefWorkspace({
   const checkedCount =
     brief.deliverables?.filter((d) => d.checked).length || 0;
   const totalDeliverables = brief.deliverables?.length || 0;
+  const verifiedQuoteCount =
+    (brief.confirmed_requirements?.filter((r) => r.evidence_quote).length || 0) +
+    (brief.unclear_items?.filter((u) => u.evidence_quote).length || 0);
 
-  // Reusable section cards so both "All Sections" and focused tabs share identical logic
-  const confirmedSection = (
-    <section
-      aria-labelledby="confirmed-heading"
-      className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs"
-    >
-      <div className="flex items-center justify-between gap-2">
+  // Clean, compact hairline list sections (eliminates heavy nested double-borders)
+  const confirmedBlock = (
+    <div>
+      <div className="flex items-center justify-between gap-2 pb-2.5">
         <div className="flex items-center gap-2">
           <CheckCircle2
-            className="h-5 w-5 text-emerald-600"
+            className="h-4 w-4 text-emerald-600"
             aria-hidden="true"
           />
           <div>
             <h3
               id="confirmed-heading"
-              className="text-base font-semibold text-slate-900"
+              className="text-sm font-semibold text-slate-900"
             >
               Confirmed Requirements
+              <span className="ml-1.5 text-xs font-normal text-slate-500">
+                (explicitly stated, not client-approved)
+              </span>
             </h3>
-            <p className="text-xs text-slate-500">
-              Explicitly stated in the client request (not client-approved).
-            </p>
           </div>
         </div>
         <button
@@ -249,26 +249,23 @@ export function BriefWorkspace({
               evidence_quote: "",
             })
           }
-          className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100"
+          className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100"
         >
           <Plus className="h-3.5 w-3.5" aria-hidden="true" />
           <span>Add</span>
         </button>
       </div>
 
-      <ul className="mt-3.5 space-y-2.5">
+      <ul className="divide-y divide-slate-100 border-t border-slate-100">
         {brief.confirmed_requirements?.length === 0 && (
-          <li className="rounded-xl bg-slate-50 p-3 text-sm text-slate-500">
+          <li className="py-3 text-sm text-slate-500">
             No explicitly confirmed requirements found in the request.
           </li>
         )}
         {brief.confirmed_requirements?.map((item, idx) => (
-          <li
-            key={idx}
-            className="rounded-xl border border-slate-200 bg-slate-50/50 p-3"
-          >
+          <li key={idx} className="group py-3 first:pt-2.5 last:pb-1">
             <div className="flex items-start justify-between gap-3">
-              <div className="space-y-1.5">
+              <div className="min-w-0 flex-1 space-y-1.5">
                 <div className="flex flex-wrap items-center gap-2">
                   <p className="text-sm font-medium text-slate-900">
                     {item.text}
@@ -279,38 +276,38 @@ export function BriefWorkspace({
                   <button
                     type="button"
                     onClick={() => onSelectQuote(item.evidence_quote)}
-                    className={`inline-flex items-start gap-1.5 rounded-lg px-2.5 py-1 text-left text-xs transition ${
+                    className={`inline-flex max-w-full items-start gap-1.5 rounded-md px-2 py-1 text-left text-xs transition ${
                       activeQuote === item.evidence_quote
                         ? "bg-amber-100 text-amber-950 ring-1 ring-amber-400"
-                        : "bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-amber-50 hover:text-slate-900"
+                        : "bg-slate-50 text-slate-600 ring-1 ring-slate-200/80 hover:bg-amber-50 hover:text-slate-900"
                     }`}
                   >
                     <Quote
                       className="mt-0.5 h-3 w-3 shrink-0 text-emerald-600"
                       aria-hidden="true"
                     />
-                    <span>“{item.evidence_quote}”</span>
+                    <span className="break-words">“{item.evidence_quote}”</span>
                   </button>
                 )}
               </div>
-              <div className="flex shrink-0 gap-1">
+              <div className="flex shrink-0 gap-0.5 opacity-80 transition group-hover:opacity-100">
                 <button
                   type="button"
                   onClick={() =>
                     openEditor("confirmed_requirements", idx, item)
                   }
                   aria-label={`Edit requirement ${idx + 1}`}
-                  className="rounded-lg p-1.5 text-slate-400 hover:bg-white hover:text-slate-700"
+                  className="rounded-md p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
                 >
-                  <Edit3 className="h-4 w-4" />
+                  <Edit3 className="h-3.5 w-3.5" />
                 </button>
                 <button
                   type="button"
                   onClick={() => deleteItem("confirmed_requirements", idx)}
                   aria-label={`Delete requirement ${idx + 1}`}
-                  className="rounded-lg p-1.5 text-slate-400 hover:bg-white hover:text-rose-600"
+                  className="rounded-md p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
                 >
-                  <Trash2 className="h-4 w-4" />
+                  <Trash2 className="h-3.5 w-3.5" />
                 </button>
               </div>
             </div>
@@ -321,7 +318,7 @@ export function BriefWorkspace({
       {editingItem?.section === "confirmed_requirements" && (
         <form
           onSubmit={saveEditor}
-          className="mt-3 space-y-2.5 rounded-xl border border-indigo-200 bg-indigo-50/50 p-3.5"
+          className="mt-3 space-y-2 rounded-xl border border-indigo-200 bg-indigo-50/50 p-3"
         >
           <input
             type="text"
@@ -354,44 +351,41 @@ export function BriefWorkspace({
           <div className="flex gap-2">
             <button
               type="submit"
-              className="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700"
+              className="rounded-lg bg-indigo-600 px-3 py-1 text-xs font-semibold text-white hover:bg-indigo-700"
             >
               Save
             </button>
             <button
               type="button"
               onClick={() => setEditingItem(null)}
-              className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700"
+              className="rounded-lg border border-slate-300 bg-white px-3 py-1 text-xs font-medium text-slate-700"
             >
               Cancel
             </button>
           </div>
         </form>
       )}
-    </section>
+    </div>
   );
 
-  const unclearSection = (
-    <section
-      aria-labelledby="unclear-heading"
-      className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs"
-    >
-      <div className="flex items-center justify-between gap-2">
+  const unclearBlock = (
+    <div>
+      <div className="flex items-center justify-between gap-2 pb-2.5">
         <div className="flex items-center gap-2">
           <AlertTriangle
-            className="h-5 w-5 text-amber-600"
+            className="h-4 w-4 text-amber-600"
             aria-hidden="true"
           />
           <div>
             <h3
               id="unclear-heading"
-              className="text-base font-semibold text-slate-900"
+              className="text-sm font-semibold text-slate-900"
             >
               Unclear or Contradictory Wording
+              <span className="ml-1.5 text-xs font-normal text-slate-500">
+                (vague phrases or conflicting asks)
+              </span>
             </h3>
-            <p className="text-xs text-slate-500">
-              Vague phrases, subjective targets, or conflicting expectations flagged from the source.
-            </p>
           </div>
         </div>
         <button
@@ -403,26 +397,23 @@ export function BriefWorkspace({
               reason: "",
             })
           }
-          className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100"
+          className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100"
         >
           <Plus className="h-3.5 w-3.5" aria-hidden="true" />
           <span>Add</span>
         </button>
       </div>
 
-      <ul className="mt-3.5 space-y-2.5">
+      <ul className="divide-y divide-amber-100/80 border-t border-slate-100">
         {brief.unclear_items?.length === 0 && (
-          <li className="rounded-xl bg-slate-50 p-3 text-sm text-slate-500">
+          <li className="py-3 text-sm text-slate-500">
             No ambiguous or contradictory wording flagged.
           </li>
         )}
         {brief.unclear_items?.map((item, idx) => (
-          <li
-            key={idx}
-            className="rounded-xl border border-amber-200/80 bg-amber-50/30 p-3"
-          >
+          <li key={idx} className="group py-3 first:pt-2.5 last:pb-1">
             <div className="flex items-start justify-between gap-3">
-              <div className="space-y-1.5">
+              <div className="min-w-0 flex-1 space-y-1.5">
                 <div className="flex flex-wrap items-center gap-2">
                   <p className="text-sm font-medium text-slate-900">
                     {item.text}
@@ -433,37 +424,39 @@ export function BriefWorkspace({
                   <button
                     type="button"
                     onClick={() => onSelectQuote(item.evidence_quote)}
-                    className={`inline-flex items-start gap-1.5 rounded-lg px-2.5 py-1 text-left text-xs transition ${
+                    className={`inline-flex max-w-full items-start gap-1.5 rounded-md px-2 py-1 text-left text-xs transition ${
                       activeQuote === item.evidence_quote
                         ? "bg-amber-200 text-amber-950 ring-1 ring-amber-500"
-                        : "bg-white text-slate-600 ring-1 ring-amber-200 hover:bg-amber-50 hover:text-slate-900"
+                        : "bg-amber-50/70 text-slate-700 ring-1 ring-amber-200/80 hover:bg-amber-100/80 hover:text-slate-900"
                     }`}
                   >
                     <Quote
                       className="mt-0.5 h-3 w-3 shrink-0 text-amber-600"
                       aria-hidden="true"
                     />
-                    <span>“{item.evidence_quote}”</span>
+                    <span className="break-words">“{item.evidence_quote}”</span>
                   </button>
                 )}
-                <p className="text-xs text-slate-600">{item.reason}</p>
+                <p className="text-xs leading-relaxed text-slate-600">
+                  {item.reason}
+                </p>
               </div>
-              <div className="flex shrink-0 gap-1">
+              <div className="flex shrink-0 gap-0.5 opacity-80 transition group-hover:opacity-100">
                 <button
                   type="button"
                   onClick={() => openEditor("unclear_items", idx, item)}
                   aria-label={`Edit unclear item ${idx + 1}`}
-                  className="rounded-lg p-1.5 text-slate-400 hover:bg-white hover:text-slate-700"
+                  className="rounded-md p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
                 >
-                  <Edit3 className="h-4 w-4" />
+                  <Edit3 className="h-3.5 w-3.5" />
                 </button>
                 <button
                   type="button"
                   onClick={() => deleteItem("unclear_items", idx)}
                   aria-label={`Delete unclear item ${idx + 1}`}
-                  className="rounded-lg p-1.5 text-slate-400 hover:bg-white hover:text-rose-600"
+                  className="rounded-md p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
                 >
-                  <Trash2 className="h-4 w-4" />
+                  <Trash2 className="h-3.5 w-3.5" />
                 </button>
               </div>
             </div>
@@ -474,7 +467,7 @@ export function BriefWorkspace({
       {editingItem?.section === "unclear_items" && (
         <form
           onSubmit={saveEditor}
-          className="mt-3 space-y-2.5 rounded-xl border border-indigo-200 bg-indigo-50/50 p-3.5"
+          className="mt-3 space-y-2 rounded-xl border border-indigo-200 bg-indigo-50/50 p-3"
         >
           <input
             type="text"
@@ -520,43 +513,55 @@ export function BriefWorkspace({
           <div className="flex gap-2">
             <button
               type="submit"
-              className="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700"
+              className="rounded-lg bg-indigo-600 px-3 py-1 text-xs font-semibold text-white hover:bg-indigo-700"
             >
               Save
             </button>
             <button
               type="button"
               onClick={() => setEditingItem(null)}
-              className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700"
+              className="rounded-lg border border-slate-300 bg-white px-3 py-1 text-xs font-medium text-slate-700"
             >
               Cancel
             </button>
           </div>
         </form>
       )}
+    </div>
+  );
+
+  const scopeEvidenceCard = (
+    <section
+      aria-label="Confirmed requirements and unclear wording"
+      className="flex h-full flex-col justify-between space-y-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs"
+    >
+      <div className="space-y-5">
+        {confirmedBlock}
+        <div className="border-t border-slate-200 pt-5">{unclearBlock}</div>
+      </div>
     </section>
   );
 
-  const missingDecisionsSection = (
+  const missingDecisionsCard = (
     <section
       aria-labelledby="missing-decisions-heading"
-      className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs"
+      className="flex h-full flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-xs"
     >
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
         <div className="flex items-center gap-2">
           <HelpCircle
-            className="h-5 w-5 text-indigo-600"
+            className="h-4 w-4 text-indigo-600"
             aria-hidden="true"
           />
           <div>
             <h3
               id="missing-decisions-heading"
-              className="text-base font-semibold text-slate-900"
+              className="text-sm font-semibold text-slate-900"
             >
               Missing Decisions
             </h3>
             <p className="text-xs text-slate-500">
-              Critical gaps inferred from missing context.
+              Unspecified scope gaps inferred from missing context.
             </p>
           </div>
         </div>
@@ -568,26 +573,23 @@ export function BriefWorkspace({
               reason: "",
             })
           }
-          className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100"
+          className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100"
         >
           <Plus className="h-3.5 w-3.5" aria-hidden="true" />
           <span>Add</span>
         </button>
       </div>
 
-      <ul className="mt-3.5 space-y-2.5">
+      <ul className="mt-1 flex-1 divide-y divide-slate-100">
         {brief.missing_decisions?.length === 0 && (
-          <li className="rounded-xl bg-slate-50 p-3 text-xs text-slate-500">
+          <li className="py-3 text-xs text-slate-500">
             No missing decisions listed.
           </li>
         )}
         {brief.missing_decisions?.map((item, idx) => (
-          <li
-            key={idx}
-            className="rounded-xl border border-slate-200 bg-slate-50/50 p-3"
-          >
+          <li key={idx} className="group py-3 last:pb-0">
             <div className="flex items-start justify-between gap-2">
-              <div>
+              <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-1.5">
                   <span className="text-sm font-semibold text-slate-900">
                     {item.topic}
@@ -597,14 +599,16 @@ export function BriefWorkspace({
                     isProposed={item.is_proposed}
                   />
                 </div>
-                <p className="mt-1 text-xs text-slate-600">{item.reason}</p>
+                <p className="mt-0.5 text-xs leading-relaxed text-slate-600">
+                  {item.reason}
+                </p>
               </div>
-              <div className="flex shrink-0 gap-1">
+              <div className="flex shrink-0 gap-0.5 opacity-80 transition group-hover:opacity-100">
                 <button
                   type="button"
                   onClick={() => openEditor("missing_decisions", idx, item)}
                   aria-label={`Edit missing decision ${idx + 1}`}
-                  className="rounded p-1 text-slate-400 hover:bg-white hover:text-slate-700"
+                  className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
                 >
                   <Edit3 className="h-3.5 w-3.5" />
                 </button>
@@ -612,7 +616,7 @@ export function BriefWorkspace({
                   type="button"
                   onClick={() => deleteItem("missing_decisions", idx)}
                   aria-label={`Delete missing decision ${idx + 1}`}
-                  className="rounded p-1 text-slate-400 hover:bg-white hover:text-rose-600"
+                  className="rounded p-1 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                 </button>
@@ -673,18 +677,18 @@ export function BriefWorkspace({
     </section>
   );
 
-  const assumptionsSection = (
+  const assumptionsCard = (
     <section
       aria-labelledby="assumptions-heading"
-      className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs"
+      className="flex h-full flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-xs"
     >
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
         <div className="flex items-center gap-2">
-          <Lightbulb className="h-5 w-5 text-sky-600" aria-hidden="true" />
+          <Lightbulb className="h-4 w-4 text-sky-600" aria-hidden="true" />
           <div>
             <h3
               id="assumptions-heading"
-              className="text-base font-semibold text-slate-900"
+              className="text-sm font-semibold text-slate-900"
             >
               Working Assumptions
             </h3>
@@ -696,38 +700,37 @@ export function BriefWorkspace({
         <button
           type="button"
           onClick={() => openEditor("assumptions", "new", { text: "" })}
-          className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100"
+          className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100"
         >
           <Plus className="h-3.5 w-3.5" aria-hidden="true" />
           <span>Add</span>
         </button>
       </div>
 
-      <ul className="mt-3.5 space-y-2">
+      <ul className="mt-1 flex-1 divide-y divide-slate-100">
         {brief.assumptions?.length === 0 && (
-          <li className="rounded-xl bg-slate-50 p-3 text-xs text-slate-500">
+          <li className="py-3 text-xs text-slate-500">
             No working assumptions listed.
           </li>
         )}
         {brief.assumptions?.map((item, idx) => (
-          <li
-            key={idx}
-            className="rounded-xl border border-slate-200 bg-slate-50/50 p-3"
-          >
+          <li key={idx} className="group py-3 last:pb-0">
             <div className="flex items-start justify-between gap-2">
               <div className="space-y-1">
-                <p className="text-sm text-slate-800">{item.text}</p>
+                <p className="text-sm leading-relaxed text-slate-800">
+                  {item.text}
+                </p>
                 <OriginBadge
                   origin={item.origin}
                   isProposed={item.is_proposed}
                 />
               </div>
-              <div className="flex shrink-0 gap-1">
+              <div className="flex shrink-0 gap-0.5 opacity-80 transition group-hover:opacity-100">
                 <button
                   type="button"
                   onClick={() => openEditor("assumptions", idx, item)}
                   aria-label={`Edit assumption ${idx + 1}`}
-                  className="rounded p-1 text-slate-400 hover:bg-white hover:text-slate-700"
+                  className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
                 >
                   <Edit3 className="h-3.5 w-3.5" />
                 </button>
@@ -735,7 +738,7 @@ export function BriefWorkspace({
                   type="button"
                   onClick={() => deleteItem("assumptions", idx)}
                   aria-label={`Delete assumption ${idx + 1}`}
-                  className="rounded p-1 text-slate-400 hover:bg-white hover:text-rose-600"
+                  className="rounded p-1 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                 </button>
@@ -783,21 +786,21 @@ export function BriefWorkspace({
     </section>
   );
 
-  const deliverablesSection = (
+  const deliverablesCard = (
     <section
       aria-labelledby="deliverables-heading"
-      className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs"
+      className="flex h-full flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-xs"
     >
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
         <div className="flex items-center gap-2">
           <ListChecks
-            className="h-5 w-5 text-indigo-600"
+            className="h-4 w-4 text-indigo-600"
             aria-hidden="true"
           />
           <div>
             <h3
               id="deliverables-heading"
-              className="text-base font-semibold text-slate-900"
+              className="text-sm font-semibold text-slate-900"
             >
               Proposed Deliverables Checklist
               <span className="ml-2 text-xs font-medium text-slate-500">
@@ -805,7 +808,7 @@ export function BriefWorkspace({
               </span>
             </h3>
             <p className="text-xs text-slate-500">
-              Proposed deliverables inferred from the request — toggle items to include in scope.
+              Toggle items to include in scope before copying the brief.
             </p>
           </div>
         </div>
@@ -814,23 +817,23 @@ export function BriefWorkspace({
           onClick={() =>
             openEditor("deliverables", "new", { text: "", checked: false })
           }
-          className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100"
+          className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100"
         >
           <Plus className="h-3.5 w-3.5" aria-hidden="true" />
           <span>Add</span>
         </button>
       </div>
 
-      <ul className="mt-3.5 space-y-2">
+      <ul className="mt-1 flex-1 divide-y divide-slate-100">
         {brief.deliverables?.length === 0 && (
-          <li className="rounded-xl bg-slate-50 p-3 text-sm text-slate-500">
+          <li className="py-3 text-sm text-slate-500">
             No deliverables listed.
           </li>
         )}
         {brief.deliverables?.map((item, idx) => (
           <li
             key={idx}
-            className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2.5"
+            className="group flex items-center justify-between gap-3 py-2.5 last:pb-0"
           >
             <label className="flex flex-1 cursor-pointer items-center gap-3">
               <input
@@ -854,12 +857,12 @@ export function BriefWorkspace({
               />
             </label>
 
-            <div className="flex shrink-0 gap-1">
+            <div className="flex shrink-0 gap-0.5 opacity-80 transition group-hover:opacity-100">
               <button
                 type="button"
                 onClick={() => openEditor("deliverables", idx, item)}
                 aria-label={`Edit deliverable ${idx + 1}`}
-                className="rounded p-1 text-slate-400 hover:bg-white hover:text-slate-700"
+                className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
               >
                 <Edit3 className="h-3.5 w-3.5" />
               </button>
@@ -867,7 +870,7 @@ export function BriefWorkspace({
                 type="button"
                 onClick={() => deleteItem("deliverables", idx)}
                 aria-label={`Delete deliverable ${idx + 1}`}
-                className="rounded p-1 text-slate-400 hover:bg-white hover:text-rose-600"
+                className="rounded p-1 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
               >
                 <Trash2 className="h-3.5 w-3.5" />
               </button>
@@ -914,21 +917,21 @@ export function BriefWorkspace({
     </section>
   );
 
-  const clientQuestionsSection = (
+  const clientQuestionsCard = (
     <section
       aria-labelledby="questions-heading"
-      className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs"
+      className="flex h-full flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-xs"
     >
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
         <div>
           <h3
             id="questions-heading"
-            className="text-base font-semibold text-slate-900"
+            className="text-sm font-semibold text-slate-900"
           >
             Prioritized Client Clarification Questions
           </h3>
           <p className="text-xs text-slate-500">
-            Targeted questions to resolve ambiguity before estimating or signing scope.
+            Targeted questions to resolve scope gaps before estimating.
           </p>
         </div>
         <button
@@ -940,30 +943,27 @@ export function BriefWorkspace({
               related_topic: "",
             })
           }
-          className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100"
+          className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100"
         >
           <Plus className="h-3.5 w-3.5" aria-hidden="true" />
           <span>Add</span>
         </button>
       </div>
 
-      <ol className="mt-3.5 space-y-2.5">
+      <ol className="mt-1 flex-1 divide-y divide-slate-100">
         {brief.client_questions?.length === 0 && (
-          <li className="rounded-xl bg-slate-50 p-3 text-sm text-slate-500">
+          <li className="py-3 text-sm text-slate-500">
             No clarification questions listed.
           </li>
         )}
         {brief.client_questions?.map((item, idx) => (
-          <li
-            key={idx}
-            className="rounded-xl border border-slate-200 bg-slate-50/50 p-3"
-          >
+          <li key={idx} className="group py-3 last:pb-0">
             <div className="flex items-start justify-between gap-3">
-              <div className="space-y-1.5">
-                <div className="flex flex-wrap items-center gap-2">
+              <div className="space-y-1">
+                <div className="flex flex-wrap items-center gap-1.5">
                   <PriorityBadge priority={item.priority} />
-                  <span className="rounded bg-slate-200/70 px-2 py-0.5 text-[11px] font-medium text-slate-700">
-                    {item.related_topic}
+                  <span className="text-[11px] font-medium text-slate-500">
+                    • {item.related_topic}
                   </span>
                   <OriginBadge
                     origin={item.origin}
@@ -974,22 +974,22 @@ export function BriefWorkspace({
                   {idx + 1}. {item.question}
                 </p>
               </div>
-              <div className="flex shrink-0 gap-1">
+              <div className="flex shrink-0 gap-0.5 opacity-80 transition group-hover:opacity-100">
                 <button
                   type="button"
                   onClick={() => openEditor("client_questions", idx, item)}
                   aria-label={`Edit question ${idx + 1}`}
-                  className="rounded p-1 text-slate-400 hover:bg-white hover:text-slate-700"
+                  className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
                 >
-                  <Edit3 className="h-4 w-4" />
+                  <Edit3 className="h-3.5 w-3.5" />
                 </button>
                 <button
                   type="button"
                   onClick={() => deleteItem("client_questions", idx)}
                   aria-label={`Delete question ${idx + 1}`}
-                  className="rounded p-1 text-slate-400 hover:bg-white hover:text-rose-600"
+                  className="rounded p-1 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
                 >
-                  <Trash2 className="h-4 w-4" />
+                  <Trash2 className="h-3.5 w-3.5" />
                 </button>
               </div>
             </div>
@@ -1000,7 +1000,7 @@ export function BriefWorkspace({
       {editingItem?.section === "client_questions" && (
         <form
           onSubmit={saveEditor}
-          className="mt-3 space-y-2.5 rounded-xl border border-indigo-200 bg-indigo-50/50 p-3.5"
+          className="mt-3 space-y-2 rounded-xl border border-indigo-200 bg-indigo-50/50 p-3"
         >
           <div className="grid gap-2 sm:grid-cols-2">
             <select
@@ -1051,14 +1051,14 @@ export function BriefWorkspace({
           <div className="flex gap-2">
             <button
               type="submit"
-              className="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white"
+              className="rounded-lg bg-indigo-600 px-3 py-1 text-xs font-semibold text-white"
             >
               Save
             </button>
             <button
               type="button"
               onClick={() => setEditingItem(null)}
-              className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs"
+              className="rounded-lg border border-slate-300 bg-white px-3 py-1 text-xs"
             >
               Cancel
             </button>
@@ -1070,7 +1070,7 @@ export function BriefWorkspace({
 
   return (
     <div className="space-y-5">
-      {/* Full-Width Top Brief Header, Metrics Strip & Section Filter Tabs */}
+      {/* Full-Width Top Brief Header, Interactive Metrics & View Switcher */}
       <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs sm:p-6">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
           <div className="min-w-0 flex-1">
@@ -1127,7 +1127,7 @@ export function BriefWorkspace({
             ) : (
               <>
                 <div className="flex flex-wrap items-center gap-2">
-                  <h2 className="text-xl font-bold text-slate-900 sm:text-2xl">
+                  <h2 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
                     {brief.title}
                   </h2>
                   {brief.headerEdited && <OriginBadge origin="user_edited" />}
@@ -1137,7 +1137,7 @@ export function BriefWorkspace({
                     </span>
                   )}
                 </div>
-                <p className="mt-2 max-w-4xl text-sm leading-relaxed text-slate-700">
+                <p className="mt-1.5 max-w-4xl text-sm leading-relaxed text-slate-600">
                   {brief.objective}
                 </p>
               </>
@@ -1179,17 +1179,17 @@ export function BriefWorkspace({
           )}
         </div>
 
-        {/* Summary Metrics Strip (Interactive quick-jump) */}
-        <div className="mt-5 grid grid-cols-2 gap-2.5 border-t border-slate-100 pt-4 sm:grid-cols-5">
+        {/* Summary KPI Strip + Quick Tabs */}
+        <div className="mt-4 grid grid-cols-2 gap-2.5 border-t border-slate-100 pt-4 sm:grid-cols-5">
           <button
             type="button"
             onClick={() => setActiveTab("evidence")}
-            className="rounded-xl bg-emerald-50/70 px-3.5 py-2.5 text-left ring-1 ring-emerald-200/70 transition hover:bg-emerald-100/70"
+            className="rounded-xl bg-emerald-50/70 px-3.5 py-2 text-left ring-1 ring-emerald-200/70 transition hover:bg-emerald-100/70"
           >
             <div className="text-[11px] font-semibold text-emerald-800 uppercase">
               Confirmed
             </div>
-            <div className="mt-0.5 text-lg font-bold text-emerald-950">
+            <div className="text-lg font-bold text-emerald-950">
               {brief.confirmed_requirements?.length || 0}
             </div>
           </button>
@@ -1197,12 +1197,12 @@ export function BriefWorkspace({
           <button
             type="button"
             onClick={() => setActiveTab("evidence")}
-            className="rounded-xl bg-amber-50/70 px-3.5 py-2.5 text-left ring-1 ring-amber-200/70 transition hover:bg-amber-100/70"
+            className="rounded-xl bg-amber-50/70 px-3.5 py-2 text-left ring-1 ring-amber-200/70 transition hover:bg-amber-100/70"
           >
             <div className="text-[11px] font-semibold text-amber-800 uppercase">
               Unclear Wording
             </div>
-            <div className="mt-0.5 text-lg font-bold text-amber-950">
+            <div className="text-lg font-bold text-amber-950">
               {brief.unclear_items?.length || 0}
             </div>
           </button>
@@ -1210,12 +1210,12 @@ export function BriefWorkspace({
           <button
             type="button"
             onClick={() => setActiveTab("gaps")}
-            className="rounded-xl bg-slate-100/80 px-3.5 py-2.5 text-left ring-1 ring-slate-200 transition hover:bg-slate-200/70"
+            className="rounded-xl bg-slate-100/80 px-3.5 py-2 text-left ring-1 ring-slate-200 transition hover:bg-slate-200/70"
           >
             <div className="text-[11px] font-semibold text-slate-700 uppercase">
               Missing Decisions
             </div>
-            <div className="mt-0.5 text-lg font-bold text-slate-900">
+            <div className="text-lg font-bold text-slate-900">
               {brief.missing_decisions?.length || 0}
             </div>
           </button>
@@ -1223,12 +1223,12 @@ export function BriefWorkspace({
           <button
             type="button"
             onClick={() => setActiveTab("gaps")}
-            className="rounded-xl bg-indigo-50/70 px-3.5 py-2.5 text-left ring-1 ring-indigo-200/70 transition hover:bg-indigo-100/70"
+            className="rounded-xl bg-indigo-50/70 px-3.5 py-2 text-left ring-1 ring-indigo-200/70 transition hover:bg-indigo-100/70"
           >
             <div className="text-[11px] font-semibold text-indigo-800 uppercase">
               Client Questions
             </div>
-            <div className="mt-0.5 text-lg font-bold text-indigo-950">
+            <div className="text-lg font-bold text-indigo-950">
               {brief.client_questions?.length || 0}
             </div>
           </button>
@@ -1236,22 +1236,22 @@ export function BriefWorkspace({
           <button
             type="button"
             onClick={() => setActiveTab("deliverables")}
-            className="col-span-2 rounded-xl bg-sky-50/70 px-3.5 py-2.5 text-left ring-1 ring-sky-200/70 transition hover:bg-sky-100/70 sm:col-span-1"
+            className="col-span-2 rounded-xl bg-sky-50/70 px-3.5 py-2 text-left ring-1 ring-sky-200/70 transition hover:bg-sky-100/70 sm:col-span-1"
           >
             <div className="text-[11px] font-semibold text-sky-800 uppercase">
               Deliverables
             </div>
-            <div className="mt-0.5 text-lg font-bold text-sky-950">
+            <div className="text-lg font-bold text-sky-950">
               {checkedCount}/{totalDeliverables}
             </div>
           </button>
         </div>
 
-        {/* Section Filter Tabs */}
+        {/* Clean Section Switcher */}
         <div
           role="tablist"
           aria-label="Brief section views"
-          className="mt-4 flex flex-wrap items-center gap-1.5 border-t border-slate-100 pt-3.5"
+          className="mt-3.5 flex flex-wrap items-center gap-1.5 border-t border-slate-100 pt-3.5"
         >
           <span className="mr-1 inline-flex items-center gap-1 text-xs font-medium text-slate-500">
             <LayoutGrid className="h-3.5 w-3.5" aria-hidden="true" />
@@ -1279,7 +1279,7 @@ export function BriefWorkspace({
         </div>
       </div>
 
-      {/* Unverified Findings Warning (if any quotes failed server validation) */}
+      {/* Unverified Findings Warning (only shown when server quarantined an unmatched quote) */}
       {brief.unverified_findings?.length > 0 && (
         <section
           aria-labelledby="unverified-heading"
@@ -1332,71 +1332,65 @@ export function BriefWorkspace({
         </section>
       )}
 
-      {/* Balanced Content Layout by Active Tab */}
+      {/* Equal-Height Bento Rows in Overview (zero jagged gaps) */}
       {activeTab === "all" && (
         <div className="space-y-5">
-          {/* Tier 1: Original Request + Working Assumptions (left 5 cols) vs Confirmed & Unclear (right 7 cols) */}
-          <div className="grid gap-5 lg:grid-cols-12 lg:items-start">
-            <div className="space-y-5 lg:col-span-5">
+          {/* Row 1: Original Request (left 5 cols) + Scope & Evidence (right 7 cols) — equal height */}
+          <div className="grid gap-5 lg:grid-cols-12 lg:items-stretch">
+            <div className="lg:col-span-5">
               <OriginalRequestPanel
                 originalRequest={brief.original_request}
                 activeQuote={activeQuote}
                 onClearHighlight={onClearHighlight}
+                verifiedCount={verifiedQuoteCount}
               />
-              {assumptionsSection}
             </div>
-            <div className="space-y-5 lg:col-span-7">
-              {confirmedSection}
-              {unclearSection}
-            </div>
+            <div className="lg:col-span-7">{scopeEvidenceCard}</div>
           </div>
 
-          {/* Tier 2: Full-width balanced 2-column grid (Zero dead whitespace) */}
-          <div className="grid gap-5 lg:grid-cols-12 lg:items-start">
-            <div className="space-y-5 lg:col-span-6">
-              {missingDecisionsSection}
-              {deliverablesSection}
-            </div>
-            <div className="space-y-5 lg:col-span-6">
-              {clientQuestionsSection}
-            </div>
+          {/* Row 2: Missing Decisions + Working Assumptions — equal height */}
+          <div className="grid gap-5 md:grid-cols-2 md:items-stretch">
+            {missingDecisionsCard}
+            {assumptionsCard}
+          </div>
+
+          {/* Row 3: Deliverables Checklist + Prioritized Client Questions — equal height */}
+          <div className="grid gap-5 md:grid-cols-2 md:items-stretch">
+            {deliverablesCard}
+            {clientQuestionsCard}
           </div>
         </div>
       )}
 
       {activeTab === "evidence" && (
-        <div className="grid gap-5 lg:grid-cols-12 lg:items-start">
+        <div className="grid gap-5 lg:grid-cols-12 lg:items-stretch">
           <div className="lg:col-span-5">
             <OriginalRequestPanel
               originalRequest={brief.original_request}
               activeQuote={activeQuote}
               onClearHighlight={onClearHighlight}
+              verifiedCount={verifiedQuoteCount}
             />
           </div>
-          <div className="space-y-5 lg:col-span-7">
-            {confirmedSection}
-            {unclearSection}
-          </div>
+          <div className="lg:col-span-7">{scopeEvidenceCard}</div>
         </div>
       )}
 
       {activeTab === "gaps" && (
-        <div className="grid gap-5 lg:grid-cols-12 lg:items-start">
-          <div className="space-y-5 lg:col-span-6">
-            {missingDecisionsSection}
-            {assumptionsSection}
+        <div className="space-y-5">
+          <div className="grid gap-5 md:grid-cols-2 md:items-stretch">
+            {missingDecisionsCard}
+            {assumptionsCard}
           </div>
-          <div className="space-y-5 lg:col-span-6">
-            {clientQuestionsSection}
-          </div>
+          {clientQuestionsCard}
         </div>
       )}
 
       {activeTab === "deliverables" && (
-        <div className="mx-auto max-w-4xl">{deliverablesSection}</div>
+        <div className="mx-auto max-w-4xl">{deliverablesCard}</div>
       )}
 
-      {/* Clipboard Fallback Modal (only shown if browser blocks automatic clipboard write) */}
+      {/* Clipboard Fallback Modal */}
       {fallbackCopyText !== null && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"

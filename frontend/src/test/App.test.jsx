@@ -137,7 +137,7 @@ describe("BriefReady App", () => {
       screen.queryByText(/confirmed requirements/i)
     ).not.toBeInTheDocument();
 
-    await user.click(screen.getByRole("tab", { name: /all sections/i }));
+    await user.click(screen.getByRole("tab", { name: /overview \(all\)/i }));
     expect(screen.getByText(/confirmed requirements/i)).toBeInTheDocument();
 
     // Edit requirement -> becomes User-Edited (not source-verified)

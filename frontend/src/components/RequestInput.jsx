@@ -1,5 +1,13 @@
-import React from "react";
-import { AlertCircle, Info, Loader2, Sparkles } from "lucide-react";
+import React, { useEffect, useState } from "react";
+import {
+  AlertCircle,
+  ChevronDown,
+  ChevronUp,
+  FileText,
+  Info,
+  Loader2,
+  Sparkles,
+} from "lucide-react";
 import { SAMPLE_REQUESTS } from "../data/samples";
 
 export const MIN_CHARS = 10;
@@ -14,7 +22,15 @@ export function RequestInput({
   slowLoadNotice,
   hasExistingBrief,
 }) {
-  const trimmedLen = value.trim().length;
+  const [isExpanded, setIsExpanded] = useState(true);
+
+  // Automatically collapse the big editor once a brief is generated so results sit cleanly above the fold
+  useEffect(() => {
+    setIsExpanded(!hasExistingBrief);
+  }, [hasExistingBrief]);
+
+  const trimmed = value.trim();
+  const trimmedLen = trimmed.length;
   const isTooShort = trimmedLen > 0 && trimmedLen < MIN_CHARS;
   const isTooLong = trimmedLen > MAX_CHARS;
   const canSubmit = !isLoading && trimmedLen >= MIN_CHARS && trimmedLen <= MAX_CHARS;
@@ -26,12 +42,49 @@ export function RequestInput({
     }
   };
 
+  if (hasExistingBrief && !isExpanded && !isLoading) {
+    return (
+      <section
+        aria-label="Analyzed project request summary"
+        className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white px-5 py-3.5 shadow-xs sm:flex-row sm:items-center sm:justify-between"
+      >
+        <div className="flex min-w-0 items-center gap-3">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-600">
+            <FileText className="h-4 w-4" aria-hidden="true" />
+          </div>
+          <div className="min-w-0">
+            <div className="flex items-center gap-2">
+              <span className="text-xs font-semibold text-slate-900">
+                Source Request
+              </span>
+              <span className="rounded-full bg-slate-100 px-2 py-0.5 font-mono text-[11px] font-medium text-slate-600">
+                {trimmedLen.toLocaleString()} chars
+              </span>
+            </div>
+            <p className="truncate text-xs text-slate-500">{trimmed}</p>
+          </div>
+        </div>
+
+        <div className="flex shrink-0 items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setIsExpanded(true)}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
+          >
+            <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Edit / Try Another Request</span>
+          </button>
+        </div>
+      </section>
+    );
+  }
+
   return (
     <section
       aria-labelledby="request-input-heading"
       className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs sm:p-6"
     >
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1
             id="request-input-heading"
@@ -43,12 +96,23 @@ export function RequestInput({
             Paste an email, chat message, or rough RFP—or load a sample to see BriefReady in action.
           </p>
         </div>
+
+        {hasExistingBrief && (
+          <button
+            type="button"
+            onClick={() => setIsExpanded(false)}
+            className="inline-flex shrink-0 items-center gap-1 self-start rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-100"
+          >
+            <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Collapse</span>
+          </button>
+        )}
       </div>
 
       {/* Clearly labeled sample requests */}
       <div className="mt-4">
-        <span className="text-xs font-semibold tracking-wide text-slate-500 uppercase">
-          Try a labeled sample:
+        <span className="text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
+          Try a labeled sample
         </span>
         <div className="mt-2 flex flex-wrap gap-2">
           {SAMPLE_REQUESTS.map((sample) => (
@@ -74,7 +138,7 @@ export function RequestInput({
         </label>
         <textarea
           id="client-request-textarea"
-          rows={7}
+          rows={6}
           value={value}
           onChange={(e) => onChange(e.target.value)}
           disabled={isLoading}
